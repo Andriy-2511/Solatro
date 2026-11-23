@@ -5,7 +5,7 @@ Un manager per il gioco Solatro pensato per non dover portare con sé dei segnal
 ## Utilizzo
 1. Clona il repository o scarica i file del progetto.
 ```bash
-git clone https://github.com/andriy2511/solatro.git
+git clone https://github.com/Andriy-2511/Solatro.git
 cd solatro
 ```
 
