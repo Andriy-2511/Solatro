@@ -1,1 +1,38 @@
-place holder
+game:
+------------------------------
+comandi:
+giocare mano
+  per giocre una mano basta inserire il punteggio della mano
+  es. carta alta = 5
+
+scarto
+  per aggungere lo scarto al contatore basta scrivere "scarto"
+
+info
+  serve per aggiornare la schermata
+
+mano extra
+  viene chiesto se si vuole utilizare dopo l'uso dell'ultima mano
+
+scarto extra
+  si usa come se fosse il 4° scarto
+
+carta extra
+  verra chiesto ogni volta prima di giocare una mano
+
+25 extra
+  si utilizza coem se giocassi una mano ma inserendo 25 al posto che un valore di una mano
+
+raddoppio
+  si deve scrivere 2x e poi succesivamente verrà chiesto quale mano si vorrà raddopiare
+
+scudo
+  si usa in automatico
+
+shop:
+------------------------------
+comprare
+  basta scrivere il costo dell'oggetto per comprarlo
+
+continua
+  per continuare con il round succesivo basta scrivre continua
