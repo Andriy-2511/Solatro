@@ -88,7 +88,7 @@ def mani_scarti_giocati ():
 
 def crea_salvatggio():
     while True:
-        nome = input("Che nome vuoi dare al ssalvataggio?\n").lower().strip()
+        nome = input("Che nome vuoi dare al salvataggio?\n").lower().strip()
         if nome == "":
             for i in range(11):
                 if f"salvataggio_solatro_{i}.json" not in file_salvataggi:
