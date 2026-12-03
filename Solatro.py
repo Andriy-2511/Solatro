@@ -172,7 +172,7 @@ print (r"""
           """)
           
 while True:
-    print ('"start"\t\t per iniziare una nuova partita\n"continua"\t per continuare da dove hai lasciato\n"tutorial"\t per vedere come inserire i comandi\n"classifica"\t per vedere la classifica\n')
+    print ('"start"\t\t per iniziare una nuova partita\n"continua"\t per continuare da dove hai lasciato\n"tutorial"\t per vedere come inserire i comandi\n')
     ris = input('Che cosa vuoi fare? ').lower().strip()
     if ris == "start":
         file_salvataggio_usato = crea_salvatggio()
@@ -207,14 +207,6 @@ while True:
                 print(f.read())
         except FileNotFoundError:
             print ("File non trovato\n")
-    elif ris == "classifica":
-        try:
-            with open(Path("dati") / "classifica.json",encoding="UTF-8") as f:
-                dati = json.load(f)
-                for i in range(len(dati)):
-                    print(i+1,"°)" , dati[i])
-        except FileNotFoundError:
-            print ("File non trovato o classifica non creata\n")
 
 ##################
 
