@@ -1,5 +1,5 @@
 from pathlib import Path
-import os, json 
+import os, json, re
 
 ##################
 
@@ -33,6 +33,7 @@ MANI_POKER = {
     125 : "scala reale",
     150 : "scala reale massima"
     }
+CONFERME = {"y","s","si","yes"}
 cartella = Path("dati/salvataggi")
 file_salvataggio_usato = ""
 
@@ -88,7 +89,7 @@ def mani_scarti_giocati ():
 
 def crea_salvatggio():
     while True:
-        nome = input("Che nome vuoi dare al salvataggio?\n").lower().strip()
+        nome = input("\nChe nome vuoi dare al salvataggio?\n").lower().strip()
         if nome == "":
             for i in range(11):
                 if f"salvataggio_solatro_{i}.json" not in file_salvataggi:
@@ -97,21 +98,20 @@ def crea_salvatggio():
             else:
                 print ("troppo salvataggi al momento\ncarica un salvataggio incompleto o crea con un nome personalizato\n")
                 continue
-        elif len(nome) < 50 and "\\" not in nome and "/" not in nome and nome not in {".",".."}:
+        elif re.fullmatch(r"[\w_ ]{1,25}",nome):
             nome = nome.replace(" ","_")
             nome_File = f"salvataggio_solatro_{nome}.json"
         else:
-            print ("nome non valido")
+            print (f"\"{nome}\" è un nome non valido\n")
             continue
         
         if nome_File in file_salvataggi:
-            ris = input(f"Esiste un altro salvataggio chimato \"{nome_File}\"\nVuoi sovrascrivere? [y/n]\n\n").lower().strip()
-            if ris == "y":
-                break
+            ris = input(f"Esiste un altro salvataggio chimato \"{nome_File.replace("_"," ")}\"\nVuoi sovrascrivere? [y/n]\n\n").lower().strip()
         else:
-            ris = input(f"Il salvataggio si chiamerà \"{nome_File}\"\nVuoi salvarlo cosi? [y/n]\n\n").lower().strip()
-            if ris == "y":
-                break
+            ris = input(f"Il salvataggio si chiamerà \"{nome_File.replace("_"," ")}\"\nVuoi salvarlo cosi? [y/n]\n\n").lower().strip()
+        
+        if ris in CONFERME:
+            break
                 
     salva_partita(nome_File)
     return nome_File      
@@ -186,10 +186,11 @@ while True:
                 print ("\nSalvataggi trovati:")
                 with open("dati/round_raggunti_salvataggi.json","r",encoding="utf-8") as file:
                     punteggi_round = json.load(file)
+                    file_salvataggi.sort()
                     for i in range(len(file_salvataggi)):
                         try:
                             print(i,")  round:",punteggi_round[file_salvataggi[i]]+1,"\t",file_salvataggi[i][:-5].replace("_"," "))
-                        except:
+                        except Keyerror:
                             print(i,")  round: NaN\t",file_salvataggi[i][:-5].replace("_"," "))
                 
                 ris = int(input("\nQuale salvataggio vuoi caricare?\n[inserisci l'indice del file nel elenco]\n\n"))
@@ -207,6 +208,8 @@ while True:
                 print(f.read())
         except FileNotFoundError:
             print ("File non trovato\n")
+    else:
+        print(f"\"{ris}\" non è una azione possibile\n")
 
 ##################
 
@@ -223,7 +226,7 @@ while not gameover:
         
         if inventario["carta_extra"]["ottenuto"]:
             ris = input(f"Vuoi usare la {inventario["carta_extra"]["nome"]} [y/n]: ").lower().strip()
-            if ris == "y":
+            if ris in CONFERME:
                 inventario["carta_extra"]["ottenuto"] = False
             
         while True:
@@ -254,17 +257,20 @@ while not gameover:
                 else:
                     print("scarti esauriti")
             
-            elif mano == "2x" and inventario["doppi_punti"]["ottenuto"]:
-                    while True:
-                        mano = input("quanti punti vuoi raddoppiare?: ").lower().strip()
-                        if mano.isdecimal():
-                            if int(mano) in MANI_POKER:
-                                mani_giocate.append([int(mano),True])
-                                punteggio += int(mano) * 2
-                                inventario["doppi_punti"]["ottenuto"] = False
-                                mano_extra_uso = False
-                                break
-                    break
+            elif mano == "2x":
+                    if inventario["doppi_punti"]["ottenuto"]:
+                        while True:
+                            mano = input("quanti punti vuoi raddoppiare?: ").lower().strip()
+                            if mano.isdecimal():
+                                if int(mano) in MANI_POKER:
+                                    mani_giocate.append([int(mano),True])
+                                    punteggio += int(mano) * 2
+                                    inventario["doppi_punti"]["ottenuto"] = False
+                                    mano_extra_uso = False
+                                    break
+                                else:
+                                    print (f"{mano} non è un valore valido per giocare una mano")
+                        break
             
             elif mano == "info":
                 clear()
@@ -279,12 +285,10 @@ while not gameover:
             if inventario["mano_extra"]["ottenuto"]:
                 while True:
                     ris = input("vuoi usare la mano extra? [y/n] : ").strip().lower()
-                    if ris == "y":
+                    if ris in CONFERME:
                         mano_extra_uso = True
                         inventario["mano_extra"]["ottenuto"] = False
-                        break
-                    elif ris == "n":
-                        break 
+                    break 
         
 ##################        
           
@@ -304,13 +308,17 @@ while not gameover:
             
     while True:
         shop(punti_spendibili)
-        comando = input("continua: ").lower().strip()
+        print("\"valore oggetto\"\t : per comprare l'oggetto\n\"info\"\t\t\t : per vedere le informazioni sull'ultimo round\n\"continua\"\t\t : per continuare con il prossimo round")
+        comando = input("che comando esegui?: ").lower().strip()
         if comando == "continua":
             break
         elif comando in costi_inventario:
             if punti_spendibili >= int(comando) and inventario[lista_inventario[costi_inventario.index(comando)]]["ottenuto"] == False:
                 punti_spendibili -= int(comando)
                 inventario[lista_inventario[costi_inventario.index(comando)]]["ottenuto"] = True
+        elif comando == "info":
+            mani_scarti_giocati()
+            input("\npremi \"enter\" per continuare")
     
     salva_partita(file_salvataggio_usato)           
     mani_giocate, punteggio , punti_spendibili , scarti = [] , 0 , 0 , 0
